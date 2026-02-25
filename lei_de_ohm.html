@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Lei de Ohm</title>
+    <style>
+        :root {
+            --color-bg-base: #0f172a;
+            --color-bg-surface: #1e293b;
+            --color-bg-card: #334155;
+            --color-text-primary: #f1f5f9;
+            --color-text-secondary: #cbd5e1;
+            --color-primary: #38bdf8;
+            --color-border: rgba(148, 163, 184, 0.3);
+            --color-success: #10b981;
+        }
+
+        @media (prefers-color-scheme: light) {
+            :root {
+                --color-bg-base: #ffffff;
+                --color-bg-surface: #f1f5f9;
+                --color-bg-card: #e2e8f0;
+                --color-text-primary: #0f172a;
+                --color-text-secondary: #475569;
+                --color-primary: #0284c7;
+                --color-success: #059669;
+            }
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--color-bg-base);
+            color: var(--color-text-primary);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container { max-width: 600px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 32px; }
+        .formula-card, .calculator-card {
+            background: var(--color-bg-surface);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            border: 1px solid var(--color-border);
+        }
+
+        .formula { text-align: center; font-size: 36px; font-weight: 700; color: var(--color-primary); margin-bottom: 16px; }
+        .mode-selector { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px; }
+        
+        .mode-btn {
+            padding: 12px; font-size: 16px; font-weight: 600;
+            border: 2px solid var(--color-border); border-radius: 12px;
+            background: var(--color-bg-card); color: var(--color-text-primary);
+        }
+        .mode-btn.active { background: var(--color-primary); color: #0f172a; border-color: var(--color-primary); }
+
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; margin-bottom: 8px; font-weight: 600; }
+        .input-wrapper { display: flex; gap: 8px; }
+        .input-wrapper input {
+            flex: 1; padding: 16px; font-size: 18px;
+            border: 2px solid var(--color-border); border-radius: 12px;
+            background: var(--color-bg-base); color: var(--color-text-primary);
+        }
+        .unit {
+            display: flex; align-items: center; padding: 0 16px;
+            background: var(--color-bg-card); border-radius: 12px; font-weight: 600;
+            border: 2px solid var(--color-border);
+        }
+
+        .btn-calculate {
+            width: 100%; padding: 18px; font-size: 18px; font-weight: 700;
+            border: none; border-radius: 12px; background: var(--color-success); color: white;
+        }
+
+        .result-card {
+            margin-top: 24px; padding: 24px; background: var(--color-bg-card);
+            border-radius: 12px; border: 2px solid var(--color-primary); display: none;
+        }
+        .result-card.show { display: block; }
+        .result-value { font-size: 36px; font-weight: 700; color: var(--color-primary); }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚡ Calculadora Lei de Ohm</h1>
+        </div>
+
+        <div class="formula-card">
+            <div class="formula">V = R × I</div>
+        </div>
+
+        <div class="calculator-card">
+            <div class="mode-selector">
+                <button class="mode-btn active" onclick="setMode('voltage')">Calcular V</button>
+                <button class="mode-btn" onclick="setMode('resistance')">Calcular R</button>
+                <button class="mode-btn" onclick="setMode('current')">Calcular I</button>
+            </div>
+
+            <div id="voltage-inputs" class="calculation-inputs">
+                <div class="input-group">
+                    <label>Resistência (R)</label>
+                    <div class="input-wrapper"><input type="number" id="resistance-v"><div class="unit">Ω</div></div>
+                </div>
+                <div class="input-group">
+                    <label>Corrente (I)</label>
+                    <div class="input-wrapper"><input type="number" id="current-v"><div class="unit">A</div></div>
+                </div>
+                <button class="btn-calculate" onclick="calculateVoltage()">Calcular Tensão (V)</button>
+            </div>
+
+            <div id="resistance-inputs" class="calculation-inputs hidden">
+                <div class="input-group">
+                    <label>Tensão (V)</label>
+                    <div class="input-wrapper"><input type="number" id="voltage-r"><div class="unit">V</div></div>
+                </div>
+                <div class="input-group">
+                    <label>Corrente (I)</label>
+                    <div class="input-wrapper"><input type="number" id="current-r"><div class="unit">A</div></div>
+                </div>
+                <button class="btn-calculate" onclick="calculateResistance()">Calcular Resistência (R)</button>
+            </div>
+
+            <div id="current-inputs" class="calculation-inputs hidden">
+                <div class="input-group">
+                    <label>Tensão (V)</label>
+                    <div class="input-wrapper"><input type="number" id="voltage-i"><div class="unit">V</div></div>
+                </div>
+                <div class="input-group">
+                    <label>Resistência (R)</label>
+                    <div class="input-wrapper"><input type="number" id="resistance-i"><div class="unit">Ω</div></div>
+                </div>
+                <button class="btn-calculate" onclick="calculateCurrent()">Calcular Corrente (I)</button>
+            </div>
+
+            <div class="result-card" id="result-card">
+                <div class="result-label" id="result-label">Resultado:</div>
+                <div class="result-value" id="result-value">0.00</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function setMode(mode) {
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            document.querySelectorAll('.calculation-inputs').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(mode + '-inputs').classList.remove('hidden');
+            document.getElementById('result-card').classList.remove('show');
+        }
+
+        function showResult(label, value, unit) {
+            document.getElementById('result-label').textContent = label;
+            document.getElementById('result-value').textContent = `${value.toFixed(2)} ${unit}`;
+            document.getElementById('result-card').classList.add('show');
+        }
+
+        function calculateVoltage() {
+            const r = parseFloat(document.getElementById('resistance-v').value);
+            const i = parseFloat(document.getElementById('current-v').value);
+            if (r > 0 && i > 0) showResult('Tensão (V):', r * i, 'V');
+            else alert('Insira valores válidos maiores que zero.');
+        }
+
+        function calculateResistance() {
+            const v = parseFloat(document.getElementById('voltage-r').value);
+            const i = parseFloat(document.getElementById('current-r').value);
+            if (v > 0 && i > 0) showResult('Resistência (R):', v / i, 'Ω');
+            else alert('Insira valores válidos maiores que zero.');
+        }
+
+        function calculateCurrent() {
+            const v = parseFloat(document.getElementById('voltage-i').value);
+            const r = parseFloat(document.getElementById('resistance-i').value);
+            if (v > 0 && r > 0) showResult('Corrente (I):', v / r, 'A');
+            else alert('Insira valores válidos maiores que zero.');
+        }
+    </script>
+</body>
+</html>
